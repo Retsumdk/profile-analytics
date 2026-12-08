@@ -1,17 +1,25 @@
 #!/usr/bin/env python3
-"""Fetch profile analytics from Zo Space and generate card data."""
-import urllib.request
+"""Fetch profile analytics from the public views API and aggregate them into card data."""
 import json
+import os
+import sys
+import urllib.error
+import urllib.request
 from datetime import datetime
 
-ZO_API = "https://thebookmaster.zo.space/api/profile-views"
+API_URL = os.environ.get("ANALYTICS_URL", "").strip()
 USERNAME = "Retsumdk"
 
 def fetch():
-    url = f"{ZO_API}?readOnly=true&limit=1000"
+    if not API_URL:
+        sys.exit("ANALYTICS_URL is not set: export ANALYTICS_URL=https://<host>/api/profile-views")
+    url = f"{API_URL}?readOnly=true&limit=1000"
     req = urllib.request.Request(url, headers={"User-Agent": "GitHub-Actions"})
-    with urllib.request.urlopen(req, timeout=10) as resp:
-        return json.loads(resp.read())
+    try:
+        with urllib.request.urlopen(req, timeout=15) as resp:
+            return json.loads(resp.read())
+    except (urllib.error.URLError, TimeoutError, ValueError) as error:
+        sys.exit(f"could not read {API_URL}: {error}")
 
 def generate_cards(data):
     count = data.get("count", 0)

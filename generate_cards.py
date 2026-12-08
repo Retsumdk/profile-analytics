@@ -1,20 +1,27 @@
+#!/usr/bin/env python3
+"""Render the profile cards as standalone SVG files from analytics_data.json."""
+
+import html
+import json
+
+def esc(value):
+    """Card text comes from a request header, so it is escaped before it reaches the SVG."""
+    return html.escape(str(value), quote=True)
+
 FLAGS = {
     'US': 'US', 'DE': 'DE', 'GB': 'GB', 'FR': 'FR', 'CA': 'CA',
     'AU': 'AU', 'JP': 'JP', 'IN': 'IN', 'BR': 'BR', 'NL': 'NL',
     'Unknown': 'UN'
 }
 
-#!/usr/bin/env python3
-import json
-
 def card_svg(width, height, title, value, subtitle="", color="#58a6ff"):
     fill_color = color.lstrip('#')
     return f'''<svg width="{width}" height="{height}" viewBox="0 0 {width} {height}" xmlns="http://www.w3.org/2000/svg">
   <rect width="{width}" height="{height}" rx="8" fill="#161b22"/>
   <rect width="{width}" height="{height}" rx="8" fill="none" stroke="#30363d" stroke-width="1"/>
-  <text x="12" y="22" font-family="Arial, sans-serif" font-size="11" fill="#8b949e" text-transform="uppercase">{title}</text>
-  <text x="12" y="48" font-family="Arial, sans-serif" font-size="28" font-weight="700" fill="#{fill_color}">{value}</text>
-  <text x="12" y="62" font-family="Arial, sans-serif" font-size="10" fill="#6e7681">{subtitle}</text>
+  <text x="12" y="22" font-family="Arial, sans-serif" font-size="11" fill="#8b949e" text-transform="uppercase">{esc(title)}</text>
+  <text x="12" y="48" font-family="Arial, sans-serif" font-size="28" font-weight="700" fill="#{fill_color}">{esc(value)}</text>
+  <text x="12" y="62" font-family="Arial, sans-serif" font-size="10" fill="#6e7681">{esc(subtitle)}</text>
 </svg>'''
 
 def bar_svg(width, height, data, title=""):
@@ -33,7 +40,7 @@ def bar_svg(width, height, data, title=""):
         bars += f'<rect x="{int(x)}" y="{height - 16 - h}" width="{max(2, bar_w - 2)}" height="{h}" rx="2" fill="#3498db"/>'
         x += bar_w
     
-    title_el = f'<text x="12" y="18" font-family="Arial, sans-serif" font-size="11" fill="#8b949e">{title}</text>' if title else ""
+    title_el = f'<text x="12" y="18" font-family="Arial, sans-serif" font-size="11" fill="#8b949e">{esc(title)}</text>' if title else ""
     
     return f'''<svg width="{width}" height="{height}" viewBox="0 0 {width} {height}" xmlns="http://www.w3.org/2000/svg">
   <rect width="{width}" height="{height}" rx="8" fill="#161b22"/>
@@ -47,11 +54,11 @@ def list_svg(width, height, items, title, color="#58a6ff"):
     y = 28
     fill_color = color.lstrip('#')
     for label, value in items:
-        lines += f'<text x="12" y="{y}" font-family="Arial, sans-serif" font-size="12" fill="#c9d1d9">{label}</text>'
-        lines += f'<text x="{width-12}" y="{y}" font-family="Arial, sans-serif" font-size="12" fill="#{fill_color}" text-anchor="end">{value}</text>'
+        lines += f'<text x="12" y="{y}" font-family="Arial, sans-serif" font-size="12" fill="#c9d1d9">{esc(label)}</text>'
+        lines += f'<text x="{width-12}" y="{y}" font-family="Arial, sans-serif" font-size="12" fill="#{fill_color}" text-anchor="end">{esc(value)}</text>'
         y += 18
     
-    title_el = f'<text x="12" y="18" font-family="Arial, sans-serif" font-size="11" fill="#8b949e">{title}</text>' if title else ""
+    title_el = f'<text x="12" y="18" font-family="Arial, sans-serif" font-size="11" fill="#8b949e">{esc(title)}</text>' if title else ""
     
     return f'''<svg width="{width}" height="{height}" viewBox="0 0 {width} {height}" xmlns="http://www.w3.org/2000/svg">
   <rect width="{width}" height="{height}" rx="8" fill="#161b22"/>
